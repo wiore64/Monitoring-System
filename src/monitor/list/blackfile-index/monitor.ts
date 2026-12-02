@@ -1,6 +1,6 @@
 import config from "#data/blackfile-index/monitor-config.json" with { type: "json" };
 import state from "#data/blackfile-index/monitor-state.json" with { type: "json" };
-import { getCode, isDnsError, ValidationError } from "#shared/error.js";
+import { getCode, isDnsError } from "#shared/error.js";
 import { readJsonFile, writeJsonFile } from "#utils/file.js";
 import { debug, info } from "#utils/logger.js";
 import { editMessage, sendMessage } from "#utils/message.js";
@@ -15,7 +15,6 @@ import {
 const LOG_NAME = "monitors/blackfile-index";
 const MONITOR_STATE_PATH = "./data/blackfile-index/monitor-state.json";
 const WEBSITE_STATE_PATH = "./data/blackfile-index/website-state.json";
-
 const WEBSITE_URL = "https://blackfile-index.org";
 
 export type MonitorContext = {
@@ -69,15 +68,15 @@ export async function run(
 async function checkWebsiteAvailability(timeoutMs: number): Promise<boolean> {
   const response = await fetchUrl(LOG_NAME, WEBSITE_URL, timeoutMs);
 
-  if (response.success) {
-    return true;
-  }
+  if (!response.success) {
+    if (isDnsError(response.error) && getCode(response.error) !== "ENOTFOUND") {
+      throw response.error;
+    }
 
-  if (!isDnsError(response.error) || getCode(response.error) === "ENOTFOUND") {
     return false;
   }
 
-  throw response.error;
+  return true;
 }
 
 async function initializeMonitor(
@@ -106,26 +105,15 @@ async function reportUpdate(
   time: Date,
   traceId: string,
 ): Promise<void> {
-  const mainPayload = buildMainPayload(isWebsiteAvailable, time.toUTCString());
-  await editMessage(channelId, messageId, mainPayload);
+  await editMessage(channelId, messageId, buildMainPayload(isWebsiteAvailable, time.toUTCString()));
 
   if (isWebsiteAvailable && !wasWebsiteAvailable) {
-    const updatePayload = buildWebsiteAvailablePayload(time);
-    await sendMessage(channelId, updatePayload);
+    await sendMessage(channelId, buildWebsiteAvailablePayload(time));
 
     info(LOG_NAME, "Website became available.", traceId);
-    return;
-  }
-
-  if (!isWebsiteAvailable && wasWebsiteAvailable) {
-    const updatePayload = buildWebsiteUnavailablePayload(time);
-    await sendMessage(channelId, updatePayload);
+  } else {
+    await sendMessage(channelId, buildWebsiteUnavailablePayload(time));
 
     info(LOG_NAME, "Website became unavailable.", traceId);
-    return;
   }
-
-  throw new ValidationError(
-    `Impossible state. From ${isWebsiteAvailable} to ${wasWebsiteAvailable}`,
-  );
 }

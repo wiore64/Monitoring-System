@@ -2,7 +2,7 @@
   "main": {
     "general": {
       "color": "",
-      "description": ""
+      "body": ""
     },
     "motd": {
       "color": "",
@@ -17,7 +17,7 @@
     "general": {
       "color": "",
       "title": "",
-      "description": ""
+      "body": ""
     },
     "new": {
       "color": "",

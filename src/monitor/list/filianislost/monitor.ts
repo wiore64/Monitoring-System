@@ -9,11 +9,14 @@ import { fetchUrl } from "#utils/network.js";
 
 import { buildMainPayload, buildUpdatePayload } from "./payload-builder.js";
 
-const LOG_NAME = "filianislost";
+const LOG_NAME = "monitors/filianislost";
 const MONITOR_STATE_PATH = "./data/filianislost/monitor-state.json";
 const WEBSITE_STATE_PATH = "./data/filianislost/website-hash.txt";
-const WEBSITE_HTML_URL = "https://filianislost.com";
-const WEBSITE_JS_URL = "https://filianislost.com/viewer.js";
+const WEBSITE_URLS = {
+  html: "https://filianislost.com",
+  css: "https://filianislost.com/style.css",
+  js: "https://filianislost.com/viewer.js",
+};
 
 export type MonitorContext = {
   timeoutMs: number;
@@ -34,6 +37,7 @@ export async function run(
 
   if (oldHash.length === 0) {
     writeFile(WEBSITE_STATE_PATH, newHash);
+
     debug(LOG_NAME, "Old hash not found. New one persisted.", traceId);
     return ctx;
   }
@@ -49,21 +53,31 @@ export async function run(
 }
 
 async function fetchWebsiteHash(timeoutMs: number): Promise<string> {
-  const responseHtml = await fetchUrl(LOG_NAME, WEBSITE_HTML_URL, timeoutMs);
-  const responseJs = await fetchUrl(LOG_NAME, WEBSITE_JS_URL, timeoutMs);
+  const [responseHtml, responseCss, responseJs] = await Promise.all([
+    fetchUrl(LOG_NAME, WEBSITE_URLS.html, timeoutMs),
+    fetchUrl(LOG_NAME, WEBSITE_URLS.css, timeoutMs),
+    fetchUrl(LOG_NAME, WEBSITE_URLS.js, timeoutMs),
+  ]);
 
   if (!responseHtml.success) {
     throw responseHtml.error;
+  }
+
+  if (!responseCss.success) {
+    throw responseCss.error;
   }
 
   if (!responseJs.success) {
     throw responseJs.error;
   }
 
-  const textHtml = await responseHtml.data.text();
-  const textJs = await responseJs.data.text();
+  const [textHtml, textCss, textJs] = await Promise.all([
+    responseHtml.data.text(),
+    responseCss.data.text(),
+    responseJs.data.text()
+  ]);
 
-  return crypto.hash("sha256", textHtml + textJs);
+  return crypto.hash("sha256", textHtml + textCss + textJs);
 }
 
 async function initializeMonitor(hash: string, channelId: string, traceId: string): Promise<void> {

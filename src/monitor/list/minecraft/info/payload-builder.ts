@@ -9,7 +9,7 @@ export function buildMainPayload(serverInfo: ServerInfo, timestamp: string): Pay
   const generalEmbed = new EmbedBuilder()
     .setColor(Number(config.main.general.color))
     .setDescription(
-      formatContent(config.main.general.description, {
+      formatContent(config.main.general.body, {
         VERSION: serverInfo.version,
         PROTOCOL: serverInfo.protocol,
         ONLINE: serverInfo.online,
@@ -46,7 +46,7 @@ export function buildUpdatePayload<K extends keyof ServerInfo>(
     .setColor(Number(config.update.general.color))
     .setTitle(config.update.general.title)
     .setDescription(
-      formatContent(config.update.general.description, {
+      formatContent(config.update.general.body, {
         TARGET: key,
         TIMESTAMP: time.toUTCString(),
       }),
