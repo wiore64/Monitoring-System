@@ -22,7 +22,10 @@ export function buildWebsiteAvailablePayload(time: Date): Payload {
       formatContent(config.update.available.description, {
         TIMESTAMP: time.toUTCString(),
       }),
-    );
+    )
+    .setFooter({
+      text: "Website Monitor",
+    });
 
   return { embeds: [embed] };
 }
@@ -35,7 +38,10 @@ export function buildWebsiteUnavailablePayload(time: Date): Payload {
       formatContent(config.update.unavailable.description, {
         TIMESTAMP: time.toUTCString(),
       }),
-    );
+    )
+    .setFooter({
+      text: "Website Monitor",
+    });
 
   return { embeds: [embed] };
 }
