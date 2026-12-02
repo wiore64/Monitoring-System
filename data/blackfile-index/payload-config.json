@@ -1,18 +1,18 @@
 {
   "main": {
     "color": "",
-    "description": ""
+    "body": ""
   },
   "update": {
     "available": {
       "color": "",
       "title": "",
-      "description": ""
+      "body": ""
     },
     "unavailable": {
       "color": "",
       "title": "",
-      "description": ""
+      "body": ""
     }
   }
 }
