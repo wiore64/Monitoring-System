@@ -5,7 +5,7 @@ import { formatContent, type Payload } from "#utils/message.js";
 
 export function buildMainPayload(isWebsiteAvailable: boolean, timestamp: string): Payload {
   const embed = new EmbedBuilder().setColor(Number(config.main.color)).setDescription(
-    formatContent(config.main.description, {
+    formatContent(config.main.body, {
       STATUS: isWebsiteAvailable ? "Available" : "Unavailable",
       TIMESTAMP: timestamp,
     }),
@@ -19,7 +19,7 @@ export function buildWebsiteAvailablePayload(time: Date): Payload {
     .setColor(Number(config.update.available.color))
     .setTitle(config.update.available.title)
     .setDescription(
-      formatContent(config.update.available.description, {
+      formatContent(config.update.available.body, {
         TIMESTAMP: time.toUTCString(),
       }),
     )
@@ -35,7 +35,7 @@ export function buildWebsiteUnavailablePayload(time: Date): Payload {
     .setColor(Number(config.update.unavailable.color))
     .setTitle(config.update.unavailable.title)
     .setDescription(
-      formatContent(config.update.unavailable.description, {
+      formatContent(config.update.unavailable.body, {
         TIMESTAMP: time.toUTCString(),
       }),
     )

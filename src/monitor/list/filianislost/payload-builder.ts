@@ -7,7 +7,7 @@ export function buildMainPayload(timestamp: string): Payload {
   const embed = new EmbedBuilder()
     .setColor(Number(config.main.color))
     .setDescription(
-      formatContent(config.main.description, {
+      formatContent(config.main.body, {
         TIMESTAMP: timestamp,
       })
     );
@@ -20,7 +20,7 @@ export function buildUpdatePayload(time: Date): Payload {
     .setColor(Number(config.update.color))
     .setTitle(config.update.title)
     .setDescription(
-      formatContent(config.update.description, {
+      formatContent(config.update.body, {
         TIMESTAMP: time.toUTCString(),
       }),
     )
