@@ -12,7 +12,7 @@ import { buildMainPayload, buildUpdatePayload } from "./payload-builder.js";
 const LOG_NAME = "monitors/socials/youtube";
 const MONITOR_STATE_PATH = "./data/socials/youtube/monitor-state.json";
 const CHANNEL_INFO_PATH = "./data/socials/youtube/channel-info.json";
-const YOUTUBE_URL = "https://www.googleapis.com/youtube/v3/channels?part=snippet&part=statistics&part=brandingSettings&id=UCvjNdLLy5sinqD92Axk8w-g&key={token}";
+const YOUTUBE_URL = "https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics,brandingSettings&id=UCvjNdLLy5sinqD92Axk8w-g&key={token}";
 
 export type MonitorContext = {
   timeoutMs: number;
