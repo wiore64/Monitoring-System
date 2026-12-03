@@ -143,7 +143,7 @@ async function fetchServerInfo(timeoutMs: number): Promise<FetchResult> {
     socket.once("connect", () => {
       const handshakePayload = Buffer.concat([
         encodeVarInt(0x00),
-        encodeVarInt(774),
+        encodeVarInt(-1),
         encodeString("50.115.0.25"),
         encodeUnsignedShort(25565),
         encodeVarInt(1),
@@ -207,7 +207,7 @@ async function fetchServerInfo(timeoutMs: number): Promise<FetchResult> {
 
       const networkError = classifyNetworkError(e);
 
-      if (isDnsError(e)) {
+      if (isDnsError(networkError)) {
         rej(networkError);
         return;
       }

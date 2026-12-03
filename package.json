@@ -43,8 +43,7 @@
     "prepare": "husky"
   },
   "dependencies": {
-    "discord.js": "^14.28.1",
-    "prettier": "^3.10.1"
+    "discord.js": "^14.28.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
