@@ -1,4 +1,4 @@
-import { DnsError, getCode, ValidationError } from "#shared/error.js";
+import { DnsError, getCode } from "#shared/error.js";
 import { generateTraceId, info, severe, warn } from "#utils/logger.js";
 
 import {
