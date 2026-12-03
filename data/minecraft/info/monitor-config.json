@@ -3,5 +3,16 @@
   "restart": {
     "start": "",
     "end": ""
+  },
+  "defaults": {
+    "icon": "",
+    "info": {
+      "motd": "",
+      "icon": "",
+      "version": "",
+      "protocol": 0,
+      "maxOnline": 0,
+      "online": 0
+    }
   }
 }
