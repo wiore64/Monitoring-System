@@ -54,7 +54,7 @@ export async function run(
 
   if (Object.keys(oldState).length === 0) {
     writeJsonFile(SERVER_STATE_PATH, newState);
-    debug(LOG_NAME, "Old state not found. A new one persisted.", traceId);
+    debug(LOG_NAME, "Old state not found. New one persisted.", traceId);
     return ctx;
   }
 
@@ -180,7 +180,10 @@ function compareServerStates(oldState: ServerState, newState: ServerState): Comp
     updatedState.status = newState.status;
   }
 
-  return { hasUpdates: Object.keys(updatedState).length > 0, state: updatedState };
+  return {
+    hasUpdates: Object.keys(updatedState).length > 0,
+    state: updatedState,
+  };
 }
 
 async function reportUpdate(
@@ -195,6 +198,7 @@ async function reportUpdate(
 
   if (updatedState.status != null) {
     await sendMessage(channelId, buildStatusPayload(updatedState.status, time));
+
     info(LOG_NAME, `Server status updated to ${updatedState.status}.`, traceId);
   }
 }

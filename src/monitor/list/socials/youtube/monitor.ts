@@ -12,8 +12,7 @@ import { buildMainPayload, buildUpdatePayload } from "./payload-builder.js";
 const LOG_NAME = "monitors/socials/youtube";
 const MONITOR_STATE_PATH = "./data/socials/youtube/monitor-state.json";
 const CHANNEL_INFO_PATH = "./data/socials/youtube/channel-info.json";
-const YOUTUBE_URL =
-  "https://www.googleapis.com/youtube/v3/channels?part=snippet&part=statistics&part=brandingSettings&id=UCvjNdLLy5sinqD92Axk8w-g&key={token}";
+const YOUTUBE_URL = "https://www.googleapis.com/youtube/v3/channels?part=snippet&part=statistics&part=brandingSettings&id=UCvjNdLLy5sinqD92Axk8w-g&key={token}";
 
 export type MonitorContext = {
   timeoutMs: number;
@@ -129,8 +128,7 @@ async function initializeMonitor(
   channelId: string,
   traceId: string,
 ): Promise<void> {
-  const payload = buildMainPayload(channelInfo, "N/A");
-  const message = await sendMessage(channelId, payload);
+  const message = await sendMessage(channelId, buildMainPayload(channelInfo, "N/A"));
 
   writeJsonFile(CHANNEL_INFO_PATH, channelInfo);
 
@@ -168,21 +166,14 @@ async function reportUpdate(
   time: Date,
   traceId: string,
 ): Promise<void> {
-  const mainPayload = buildMainPayload(channelInfo, time.toUTCString());
-  await editMessage(channelId, messageId, mainPayload);
+  await editMessage(channelId, messageId, buildMainPayload(channelInfo, time.toUTCString()));
 
   for (const [key, values] of Object.entries(updatedInfo)) {
     if (key === "viewCount" || key === "subCount") {
       continue;
     }
 
-    const updatePayload = buildUpdatePayload(
-      key as keyof ChannelInfo,
-      values.new,
-      values.old,
-      time,
-    );
-    await sendMessage(channelId, updatePayload);
+    await sendMessage(channelId, buildUpdatePayload(key as keyof ChannelInfo, values.new, values.old, time));
 
     info(LOG_NAME, `${key} observed to be updated from ${values.old} to ${values.new}.`, traceId);
   }

@@ -175,11 +175,13 @@ async function reportChanges(
   traceId: string,
 ): Promise<void> {
   for (const [trademarkName, trademarkInfo] of Object.entries(updatedInfo)) {
-    const payload = buildTrademarkUpdatePayload(
-      TRADEMARKS[trademarkName as keyof TrademarksInfo].name,
-      trademarkInfo.new,
+    await sendMessage(
+      channelId,
+      buildTrademarkUpdatePayload(
+        TRADEMARKS[trademarkName as keyof TrademarksInfo].name,
+        trademarkInfo.new,
+      ),
     );
-    await sendMessage(channelId, payload);
 
     info(
       LOG_NAME,

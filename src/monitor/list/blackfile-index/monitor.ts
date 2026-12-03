@@ -84,8 +84,7 @@ async function initializeMonitor(
   channelId: string,
   traceId: string,
 ): Promise<void> {
-  const payload = buildMainPayload(isWebsiteAvailable, "N/A");
-  const message = await sendMessage(channelId, payload);
+  const message = await sendMessage(channelId, buildMainPayload(isWebsiteAvailable, "N/A"));
 
   writeJsonFile(WEBSITE_STATE_PATH, {
     isAvailable: isWebsiteAvailable,

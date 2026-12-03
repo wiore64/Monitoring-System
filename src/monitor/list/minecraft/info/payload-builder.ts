@@ -23,8 +23,9 @@ export function buildMainPayload(serverInfo: ServerInfo, timestamp: string): Pay
     .setTitle(config.main.motd.title)
     .setDescription(serverInfo.motd);
 
-  const attachment = new AttachmentBuilder(Buffer.from(serverInfo.icon, "base64"), {
-    name: "icon.png",
+  const attachment = new AttachmentBuilder(
+    Buffer.from(serverInfo.icon, "base64"), {
+      name: "icon.png",
   });
   const iconEmbed = new EmbedBuilder()
     .setColor(Number(config.main.icon.color))
