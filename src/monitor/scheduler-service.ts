@@ -8,10 +8,10 @@ export function initialize(traceId: string = generateTraceId()): void {
   debug(LOG_NAME, "Initializing...", traceId);
 
   for (const monitor of Object.keys(config) as MonitorType[]) {
-    const result = initiateMonitor(monitor);
+    const scheduleResult = initiateMonitor(monitor);
 
-    if (!result.success) {
-      severe(LOG_NAME, `Failed to schedule ${monitor}: ${result.reason}`, traceId);
+    if (!scheduleResult.success) {
+      severe(LOG_NAME, `Failed to schedule ${monitor}: ${scheduleResult.reason}`, traceId);
       continue;
     }
 

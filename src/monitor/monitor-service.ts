@@ -2,10 +2,6 @@ import { DnsError, getCode } from "#shared/error.js";
 import { generateTraceId, info, severe, warn } from "#utils/logger.js";
 
 import {
-  type MonitorContext as BlackfileIndexContext,
-  run as runBlackfileIndex,
-} from "./list/blackfile-index/monitor.js";
-import {
   type MonitorContext as FilianislostContext,
   run as runFilianislost,
 } from "./list/filianislost/monitor.js";
@@ -29,7 +25,6 @@ import {
 const LOG_NAME = "Monitor Service";
 
 export enum MonitorType {
-  BlackfileIndex = "blackfile-index",
   Filianislost = "filianislost",
   MinecraftInfo = "minecraft-info",
   MinecraftState = "minecraft-state",
@@ -38,7 +33,6 @@ export enum MonitorType {
 }
 
 type MonitorContext = {
-  [MonitorType.BlackfileIndex]: BlackfileIndexContext;
   [MonitorType.Filianislost]: FilianislostContext;
   [MonitorType.MinecraftInfo]: MinecraftInfoContext;
   [MonitorType.MinecraftState]: MinecraftStateContext;
@@ -55,7 +49,6 @@ type MonitorExecutor<T extends MonitorType> = (
 export type ServiceResult = { success: true } | { success: false; reason: string };
 
 const MONITOR_REGISTRY: { [T in MonitorType]: MonitorExecutor<T> } = {
-  [MonitorType.BlackfileIndex]: runBlackfileIndex,
   [MonitorType.Filianislost]: runFilianislost,
   [MonitorType.MinecraftInfo]: runMinecraftInfo,
   [MonitorType.MinecraftState]: runMinecraftState,
