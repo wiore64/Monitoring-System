@@ -117,11 +117,15 @@ async function initializeMonitor(
   channelId: string,
   traceId: string,
 ): Promise<void> {
-  const message = await sendMessage(channelId, buildMainPayload(state, "N/A"));
+  const result = await sendMessage(channelId, buildMainPayload(state, "N/A"));
+
+  if (!result.success) {
+    throw result.error;
+  }
 
   writeJsonFile(SERVER_STATE_PATH, state);
 
-  monitorState.messageId = message.id;
+  monitorState.messageId = result.message.id;
   writeJsonFile(MONITOR_STATE_PATH, monitorState);
 
   debug(LOG_NAME, "Initialized.", traceId);

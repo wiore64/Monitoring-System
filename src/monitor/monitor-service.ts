@@ -1,5 +1,5 @@
 import { DnsError, getCode } from "#shared/error.js";
-import { generateTraceId, info, severe, warn } from "#utils/logger.js";
+import { generateTraceId, info, error, warn } from "#utils/logger.js";
 
 import {
   type MonitorContext as FilianislostContext,
@@ -144,11 +144,11 @@ function processSuccess(monitor: MonitorType, traceId: string) {
   }
 }
 
-function processError(monitor: MonitorType, error: Error, traceId: string) {
-  if (!(error instanceof DnsError)) {
+function processError(monitor: MonitorType, err: Error, traceId: string) {
+  if (!(err instanceof DnsError)) {
     warn(
       LOG_NAME,
-      `Failed to run ${monitor} (${error.name}) (${getCode(error)}): ${error.message}.\n\n${error.stack ?? "No stack trace provided."}`,
+      `Failed to run ${monitor} (${err.name}) (${getCode(err)}): ${err.message}.\n\n${err.stack ?? "No stack trace provided."}`,
       traceId,
     );
     return;
@@ -162,7 +162,7 @@ function processError(monitor: MonitorType, error: Error, traceId: string) {
 
   warn(
     LOG_NAME,
-    `${outageErrorCount}/${outageErrorThreshold} Failed to run ${monitor} (${error.name}) (${getCode(error)}): ${error.message}.\n\n${error.stack ?? "No stack trace provided."}`,
+    `${outageErrorCount}/${outageErrorThreshold} Failed to run ${monitor} (${err.name}) (${getCode(err)}): ${err.message}.\n\n${err.stack ?? "No stack trace provided."}`,
     traceId,
   );
 
@@ -172,7 +172,7 @@ function processError(monitor: MonitorType, error: Error, traceId: string) {
 
   isOutageActive = true;
 
-  severe(
+  error(
     LOG_NAME,
     `Network outage detected, according to ${monitor}. Future DNS errors will be suppressed.`,
     traceId,

@@ -226,7 +226,11 @@ async function initializeMonitor(
   channelId: string,
   traceId: string,
 ): Promise<void> {
-  const message = await sendMessage(channelId, buildMainPayload(info, "N/A"));
+  const result = await sendMessage(channelId, buildMainPayload(info, "N/A"));
+
+  if (!result.success) {
+    throw result.error;
+  }
 
   if (isAvailable) {
     writeJsonFile(SERVER_INFO_PATH, info);
@@ -235,7 +239,7 @@ async function initializeMonitor(
   }
 
   state.isOfflineReported = !isAvailable;
-  state.messageId = message.id;
+  state.messageId = result.message.id;
   writeJsonFile(MONITOR_STATE_PATH, state);
 
   debug(LOG_NAME, "Initialized.", traceId);

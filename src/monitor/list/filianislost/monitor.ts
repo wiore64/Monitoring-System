@@ -81,11 +81,15 @@ async function fetchWebsiteHash(timeoutMs: number): Promise<string> {
 }
 
 async function initializeMonitor(hash: string, channelId: string, traceId: string): Promise<void> {
-  const message = await sendMessage(channelId, buildMainPayload("N/A"));
+  const result = await sendMessage(channelId, buildMainPayload("N/A"));
+
+  if (!result.success) {
+    throw result.error;
+  }
 
   writeFile(WEBSITE_STATE_PATH, hash);
 
-  state.messageId = message.id;
+  state.messageId = result.message.id;
   writeJsonFile(MONITOR_STATE_PATH, state);
 
   debug(LOG_NAME, `Initialized.`, traceId);

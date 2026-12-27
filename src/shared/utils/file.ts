@@ -23,6 +23,7 @@ export function writeJsonFile(relativePath: string, content: object, indentation
   writeFile(relativePath, JSON.stringify(content, null, indentation));
 }
 
+// Although it implies great assumptions, the scope of the project is forgiving
 export function readJsonFile<T>(relativePath: string): T {
   ensureFileExists(relativePath, "{}");
   return JSON.parse(readFile(relativePath));

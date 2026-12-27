@@ -30,8 +30,8 @@ abstract class NetworkError extends Error {
 }
 
 export class HttpError extends NetworkError {
-  constructor(message: string, code: string, cause?: Error) {
-    super(message, code, cause);
+  constructor(message: string, code: string | number, cause?: Error) {
+    super(message, String(code), cause);
     this.name = "HttpError";
   }
 }
@@ -78,16 +78,12 @@ export function isDnsError(error: Error): boolean {
   return error instanceof DnsError;
 }
 
-export function toError(thing: unknown): Error | undefined {
-  if (thing == null) {
-    return undefined;
-  }
-
-  return thing instanceof Error ? thing : new Error(String(thing));
+export function asError(cause: unknown): Error {
+  return cause instanceof Error ? cause : new Error(JSON.stringify(cause));
 }
 
 export function getCause(error: Error): Error | undefined {
-  return toError(error.cause);
+  return asError(error.cause);
 }
 
 export function getCode(error: Error): string | undefined {
