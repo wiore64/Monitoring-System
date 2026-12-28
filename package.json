@@ -39,8 +39,7 @@
     "clean": "rimraf dist",
     "build": "tsc",
     "prod": "node --conditions=production --env-file=.env dist/bootstrap.js",
-    "dev": "tsx watch --conditions=development --env-file=.env src/bootstrap.ts",
-    "prepare": "husky"
+    "dev": "tsx watch --conditions=development --env-file=.env src/bootstrap.ts"
   },
   "dependencies": {
     "discord.js": "^14.28.1"
