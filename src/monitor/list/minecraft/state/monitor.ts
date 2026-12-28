@@ -2,23 +2,16 @@ import net from "node:net";
 
 import config from "#data/minecraft/state/monitor-config.json" with { type: "json" };
 import monitorState from "#data/minecraft/state/monitor-state.json" with { type: "json" };
-import { classifyNetworkError, isDnsError } from "#shared/error.js";
+import { classifyNetworkError, DnsError } from "#shared/error.js";
 import { readJsonFile, writeJsonFile } from "#utils/file.js";
 import { debug, info } from "#utils/logger.js";
 import { editMessage, sendMessage } from "#utils/message.js";
-import { isInTimeRange } from "#utils/time.js";
 
 import { buildMainPayload, buildStatusPayload } from "./payload-builder.js";
 
 const LOG_NAME = "monitors/minecraft/state";
 const MONITOR_STATE_PATH = "./data/minecraft/state/monitor-state.json";
 const SERVER_STATE_PATH = "./data/minecraft/state/server-state.json";
-
-export const schedulerHooks = {
-  isRestartTime: (now: Date): boolean => {
-    return isInTimeRange(config.events.restart.start, config.events.restart.end, now);
-  },
-};
 
 export type MonitorContext = {
   noResponseCount: number;
@@ -102,7 +95,7 @@ async function fetchServerResponse(timeoutMs: number): Promise<boolean> {
 
       const networkError = classifyNetworkError(e);
 
-      if (isDnsError(networkError)) {
+      if (networkError instanceof DnsError) {
         rej(networkError);
         return;
       }
@@ -117,11 +110,15 @@ async function initializeMonitor(
   channelId: string,
   traceId: string,
 ): Promise<void> {
-  const message = await sendMessage(channelId, buildMainPayload(state, "N/A"));
+  const result = await sendMessage(channelId, buildMainPayload(state, "N/A"));
+
+  if (!result.success) {
+    throw result.error;
+  }
 
   writeJsonFile(SERVER_STATE_PATH, state);
 
-  monitorState.messageId = message.id;
+  monitorState.messageId = result.message.id;
   writeJsonFile(MONITOR_STATE_PATH, monitorState);
 
   debug(LOG_NAME, "Initialized.", traceId);

@@ -1,6 +1,6 @@
 import config from "#data/scheduler/scheduler-config.json" with { type: "json" };
 import { MonitorType, type ServiceResult, startMonitorInterval } from "#monitor/monitor-service.js";
-import { debug, severe, generateTraceId } from "#utils/logger.js";
+import { debug, error, generateTraceId } from "#utils/logger.js";
 
 const LOG_NAME = "Scheduler Service";
 
@@ -8,10 +8,10 @@ export function initialize(traceId: string = generateTraceId()): void {
   debug(LOG_NAME, "Initializing...", traceId);
 
   for (const monitor of Object.keys(config) as MonitorType[]) {
-    const result = initiateMonitor(monitor);
+    const scheduleResult = initiateMonitor(monitor);
 
-    if (!result.success) {
-      severe(LOG_NAME, `Failed to schedule ${monitor}: ${result.reason}`, traceId);
+    if (!scheduleResult.success) {
+      error(LOG_NAME, `Failed to schedule ${monitor}: ${scheduleResult.reason}`, traceId);
       continue;
     }
 

@@ -8,7 +8,7 @@ export const CONFIG = {
 function getEnvVar(key: string): string {
   const value = process.env[key];
 
-  if (!value) {
+  if (value == undefined) {
     throw new ValidationError(`Environment variable ${key} not found.`);
   }
 

@@ -1,10 +1,13 @@
-import { toError, classifyNetworkError, ValidationError, HttpError } from "#shared/error.js";
+import { asError, classifyNetworkError, HttpError } from "#shared/error.js";
 
 type FetchUrlResult =
-  { success: true; data: Response } | { success: false; data?: Response; error: Error };
+  | { success: true; data: Response }
+  | { success: false; error: Error; data?: Response };
+
+const MIN_ERROR_STATUS_CODE = 400;
 
 export async function fetchUrl(
-  source: string,
+  requesterName: string,
   url: string,
   timeoutMs: number,
   options?: RequestInit,
@@ -17,11 +20,11 @@ export async function fetchUrl(
         : AbortSignal.timeout(timeoutMs),
     });
 
-    if (response.status >= 400) {
+    if (response.status >= MIN_ERROR_STATUS_CODE) {
       return {
         success: false,
         data: response,
-        error: new HttpError(`Failed to fetch a response from ${source}.`, `${response.status}`),
+        error: new HttpError(`Bad response for ${requesterName}`, `${response.status} ${response.statusText}`),
       };
     }
 
@@ -30,20 +33,9 @@ export async function fetchUrl(
       data: response,
     };
   } catch (cause: unknown) {
-    const error = toError(cause);
-
-    if (!error) {
-      return {
-        success: false,
-        error: new ValidationError(
-          `Non-error thrown while fetching ${source}: ${JSON.stringify(cause)}`,
-        ),
-      };
-    }
-
     return {
       success: false,
-      error: classifyNetworkError(error),
+      error: classifyNetworkError(asError(cause)),
     };
   }
 }

@@ -1,88 +1,99 @@
-import { DiscordAPIError, HTTPError, Message, type BaseMessageOptions } from "discord.js";
+import { DiscordAPIError, HTTPError, Message } from "discord.js";
+import type { BaseMessageOptions } from "discord.js";
 
 import { client } from "#shared/client.js";
-import { toError, classifyNetworkError, ValidationError, HttpError } from "#shared/error.js";
+import { asError, classifyNetworkError, HttpError, ValidationError } from "#shared/error.js";
 
 export type Payload = BaseMessageOptions;
 
-export async function sendMessage(channelId: string, payload: Payload): Promise<Message> {
+export type OperationResult =
+  | { success: true, message: Message }
+  | { success: false, error: Error };
+
+export async function sendMessage(channelId: string, payload: Payload): Promise<OperationResult> {
   try {
-    const channel =
-      client.channels.cache.get(channelId) ?? (await client.channels.fetch(channelId));
+    const channel = client.channels.cache.get(channelId) ?? (await client.channels.fetch(channelId));
 
     if (!channel) {
-      throw new ValidationError(`Channel not found: ${channelId}`);
+      return {
+        success: false,
+        error: new ValidationError(`Channel not found: ${channelId}`),
+      };
     }
 
     if (!channel.isSendable()) {
-      throw new ValidationError(`Channel not sendable: ${channelId}`);
+      return {
+        success: false,
+        error: new ValidationError(`Channel not sendable: ${channelId}`),
+      };
     }
 
-    return await channel.send(payload);
+    return {
+      success: true,
+      message: await channel.send(payload),
+    };
   } catch (cause: unknown) {
-    const error = toError(cause);
-
-    if (!error) {
-      throw new ValidationError(`Non-error thrown: ${JSON.stringify(cause)}`);
+    if (cause instanceof HTTPError || cause instanceof DiscordAPIError) {
+      return {
+        success: false,
+        error: new HttpError(cause.message, cause.status, cause),
+      };
     }
 
-    if (error instanceof ValidationError) {
-      throw error;
-    }
-
-    if (error instanceof HTTPError || error instanceof DiscordAPIError) {
-      throw new HttpError(error.message, String(error.status), error);
-    }
-
-    throw classifyNetworkError(error);
+    return {
+      success: false,
+      error: classifyNetworkError(asError(cause)),
+    };
   }
 }
 
-export async function editMessage(
-  channelId: string,
-  messageId: string,
-  payload: Payload,
-): Promise<Message> {
+export async function editMessage(channelId: string, messageId: string, payload: Payload,): Promise<OperationResult> {
   try {
-    const channel =
-      client.channels.cache.get(channelId) ?? (await client.channels.fetch(channelId));
+    const channel = client.channels.cache.get(channelId) ?? (await client.channels.fetch(channelId));
 
     if (!channel) {
-      throw new ValidationError(`Channel not found: ${channelId}`);
+      return {
+        success: false,
+        error: new ValidationError(`Channel not found: ${channelId}`),
+      };
     }
 
     if (!channel.isTextBased()) {
-      throw new ValidationError(`Channel not text-based: ${channelId}`);
+      return {
+        success: false,
+        error: new ValidationError(`Channel not text-based: ${channelId}`),
+      };
     }
 
-    const message =
-      channel.messages.cache.get(messageId) ?? (await channel.messages.fetch(messageId));
+    const message = channel.messages.cache.get(messageId) ?? (await channel.messages.fetch(messageId));
 
     if (!message) {
-      throw new ValidationError(`Message not found: ${messageId}`);
+      return {
+        success: false,
+        error: new ValidationError(`Message not found: ${messageId}`),
+      };
     }
 
-    return await message.edit(payload);
+    return {
+      success: true,
+      message: await message.edit(payload),
+    };
   } catch (cause: unknown) {
-    const error = toError(cause);
-
-    if (!error) {
-      throw new ValidationError(`Non-error thrown: ${JSON.stringify(cause)}`);
+    if (cause instanceof HTTPError || cause instanceof DiscordAPIError) {
+      return {
+        success: false,
+        error: new HttpError(cause.message, cause.status, cause),
+      };
     }
 
-    if (error instanceof ValidationError) {
-      throw error;
-    }
-
-    if (error instanceof HTTPError || error instanceof DiscordAPIError) {
-      throw new HttpError(error.message, String(error.status), error);
-    }
-
-    throw classifyNetworkError(error);
+    return {
+      success: false,
+      error: classifyNetworkError(asError(cause)),
+    };
   }
 }
 
-export function formatContent(content: string, map: Record<string, unknown>): string {
+export function formatContent(content: string, map: Record<string, number | string | boolean>): string {
   for (const [key, value] of Object.entries(map)) {
     content = content.replaceAll(`{${key}}`, String(value));
   }

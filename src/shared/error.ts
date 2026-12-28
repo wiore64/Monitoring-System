@@ -1,4 +1,8 @@
-const DNS_ERROR_CODES = new Set(["EAI_AGAIN", "ENOTFOUND", "EHOSTUNREACH"]);
+const DNS_ERROR_CODES = new Set([
+  "EAI_AGAIN",
+  "ENOTFOUND",
+  "EHOSTUNREACH",
+]);
 
 const TIMEOUT_ERROR_CODES = new Set([
   "ETIMEDOUT",
@@ -8,46 +12,44 @@ const TIMEOUT_ERROR_CODES = new Set([
 ]);
 
 export class ValidationError extends Error {
-  constructor(
-    readonly message: string,
-    readonly code?: string,
-    readonly cause?: Error,
-  ) {
+  constructor(readonly message: string, readonly cause?: Error) {
     super(message, { cause });
     this.name = "ValidationError";
   }
 }
 
 abstract class NetworkError extends Error {
-  protected constructor(
-    readonly message: string,
-    readonly code: string,
-    readonly cause?: Error,
-  ) {
+  protected constructor(readonly message: string, readonly cause?: Error) {
     super(message, { cause });
     this.name = "NetworkError";
   }
 }
 
 export class HttpError extends NetworkError {
-  constructor(message: string, code: string, cause?: Error) {
-    super(message, code, cause);
+  constructor(message: string, readonly code: string | number, cause?: Error) {
+    super(message, cause);
     this.name = "HttpError";
+    this.code = code;
   }
 }
 
 export class DnsError extends NetworkError {
-  constructor(message: string, code: string, cause?: Error) {
-    super(message, code, cause);
+  constructor(message: string, readonly code: string, cause?: Error) {
+    super(message, cause);
     this.name = "DnsError";
+    this.code = code;
   }
 }
 
 export class TimeoutError extends NetworkError {
-  constructor(message: string, code: string, cause?: Error) {
-    super(message, code, cause);
+  constructor(message: string, cause?: Error) {
+    super(message, cause);
     this.name = "TimeoutError";
   }
+}
+
+export function asError(cause: unknown): Error {
+  return cause instanceof Error ? cause : new Error(JSON.stringify(cause));
 }
 
 export function classifyNetworkError(error: Error): Error {
@@ -57,39 +59,21 @@ export function classifyNetworkError(error: Error): Error {
 
   let currentError: Error | undefined = error;
 
-  while (currentError) {
-    const code = getCode(currentError) ?? "";
+  while (true) {
+    const code = ("code" in error && typeof error.code === "string" ? error.code : undefined) ?? "";
 
     if (DNS_ERROR_CODES.has(code)) {
       return new DnsError(currentError.message, code, error);
     }
 
     if (currentError.name === "TimeoutError" || TIMEOUT_ERROR_CODES.has(code)) {
-      return new TimeoutError(currentError.message, code, error);
+      return new TimeoutError(currentError.message, asError(error.cause));
     }
 
-    currentError = getCause(currentError);
+    if (!currentError.cause) {
+      return error;
+    }
+
+    currentError = asError(currentError.cause);
   }
-
-  return error;
-}
-
-export function isDnsError(error: Error): boolean {
-  return error instanceof DnsError;
-}
-
-export function toError(thing: unknown): Error | undefined {
-  if (thing == null) {
-    return undefined;
-  }
-
-  return thing instanceof Error ? thing : new Error(String(thing));
-}
-
-export function getCause(error: Error): Error | undefined {
-  return toError(error.cause);
-}
-
-export function getCode(error: Error): string | undefined {
-  return "code" in error && typeof error.code === "string" ? error.code : undefined;
 }
