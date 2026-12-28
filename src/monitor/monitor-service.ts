@@ -1,4 +1,4 @@
-import { DnsError, getCode } from "#shared/error.js";
+import { classifyNetworkError, DnsError } from "#shared/error.js";
 import { generateTraceId, info, error, warn } from "#utils/logger.js";
 
 import {
@@ -145,10 +145,12 @@ function processSuccess(monitor: MonitorType, traceId: string) {
 }
 
 function processError(monitor: MonitorType, err: Error, traceId: string) {
-  if (!(err instanceof DnsError)) {
+  const networkError = classifyNetworkError(err);
+
+  if (!(networkError instanceof DnsError)) {
     warn(
       LOG_NAME,
-      `Failed to run ${monitor} (${err.name}) (${getCode(err)}): ${err.message}.\n\n${err.stack ?? "No stack trace provided."}`,
+      `Failed to run ${monitor} (${err.name}): ${err.message}.\n\n${err.stack ?? "No stack trace provided."}`,
       traceId,
     );
     return;
@@ -162,7 +164,7 @@ function processError(monitor: MonitorType, err: Error, traceId: string) {
 
   warn(
     LOG_NAME,
-    `${outageErrorCount}/${outageErrorThreshold} Failed to run ${monitor} (${err.name}) (${getCode(err)}): ${err.message}.\n\n${err.stack ?? "No stack trace provided."}`,
+    `${outageErrorCount}/${outageErrorThreshold} Failed to run ${monitor} (${err.name}) (${networkError.code}): ${err.message}.\n\n${err.stack ?? "No stack trace provided."}`,
     traceId,
   );
 
